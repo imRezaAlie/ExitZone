@@ -44,8 +44,12 @@ class MainWindow(QMainWindow):
         self.check_btn = QPushButton("Check Now"); self.check_btn.clicked.connect(monitor.check)
         self.start_btn = QPushButton("Start Monitoring"); self.start_btn.clicked.connect(monitor.start)
         self.stop_btn = QPushButton("Stop Monitoring"); self.stop_btn.clicked.connect(monitor.stop)
+        self.default_btn = QPushButton("Apply Default Time Zone")
+        self.default_btn.clicked.connect(monitor.apply_default_timezone)
+        self.update_default_button()
         settings_btn = QPushButton("Settings"); settings_btn.clicked.connect(self.open_settings)
-        for b in (self.check_btn, self.start_btn, self.stop_btn, settings_btn): buttons.addWidget(b)
+        for b in (self.check_btn, self.start_btn, self.stop_btn, self.default_btn, settings_btn):
+            buttons.addWidget(b)
         root.addLayout(buttons)
         root.addWidget(QLabel("ACTIVITY HISTORY"))
         self.history = QListWidget(); root.addWidget(self.history, 1)
@@ -74,12 +78,17 @@ class MainWindow(QMainWindow):
         except Exception: self.system.set_value("Unavailable")
         self.localtime.set_value(datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S") +
                                   "\nUTC " + datetime.now(timezone.utc).strftime("%H:%M:%S"))
+    def update_default_button(self):
+        tz = self.config.settings["default_timezone"]
+        self.default_btn.setToolTip(f"Apply {tz} as the system timezone (requires authorization)")
+
     def add_event(self, text):
         self.history.insertItem(0, datetime.now().strftime("%H:%M:%S  ") + text)
         while self.history.count() > 100: self.history.takeItem(100)
         if self.config.settings.get("desktop_notifications") and any(
             text.startswith(prefix) for prefix in (
-                "System timezone updated", "Automatic change blocked", "Check failed"
+                "System timezone updated", "Automatic change blocked", "Check failed",
+                "Timezone change failed"
             )
         ):
             notify(self.tray, "ExitZone", text)
@@ -94,6 +103,7 @@ class MainWindow(QMainWindow):
     def open_settings(self):
         if SettingsWindow(self.config, self).exec():
             self.monitor.timer.setInterval(self.config.settings["polling_interval"]*1000)
+            self.update_default_button()
     def closeEvent(self, event):
         if (self.config.settings["minimize_to_tray"]
                 and QSystemTrayIcon.isSystemTrayAvailable()):

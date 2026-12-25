@@ -41,3 +41,15 @@ def test_settings_window_saves_default_timezone(tmp_path):
     dialog.save()
     assert config.settings["default_timezone"] == "Europe/London"
     dialog.close()
+
+def test_main_window_apply_default_timezone_button(tmp_path, monkeypatch):
+    QApplication.instance() or QApplication([])
+    config = ConfigManager(tmp_path/"settings.json")
+    monitor = Monitor(config)
+    launched = []
+    monkeypatch.setattr(monitor, "_launch", lambda action, tz=None: launched.append((action, tz)))
+    window = MainWindow(config, monitor, "assets/exitzone.svg")
+    assert "Asia/Tehran" in window.default_btn.toolTip()
+    window.default_btn.click()
+    assert launched == [("set_default", "Asia/Tehran")]
+    window.close()

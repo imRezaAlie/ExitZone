@@ -56,6 +56,22 @@ class Monitor(QObject):
         self.status.emit("Checking")
         self._launch("detect")
 
+    def apply_default_timezone(self):
+        """Manually apply the configured default timezone (never applied automatically)."""
+        timezone = self.config.settings["default_timezone"]
+        try:
+            TimezoneManager.validate(timezone)
+        except ValueError as exc:
+            self.status.emit("Default time zone unavailable")
+            self.event.emit("Default time zone not applied: " + str(exc))
+            return
+        if self.busy:
+            self.status.emit("Busy – try again after the current check")
+            self.event.emit("Default time zone not applied: another operation is running")
+            return
+        self.status.emit("Applying " + timezone)
+        self._launch("set_default", timezone)
+
     def _launch(self, action, timezone=None):
         self.busy = True
         self.pending_action = action
@@ -66,12 +82,15 @@ class Monitor(QObject):
 
     def _finished(self, payload):
         action = payload.get("action")
-        if action == "set":
+        if action in ("set", "set_default"):
             self.busy = False
             if payload.get("changed"):
+                self.previous_timezone = self.previous_timezone or payload.get("previous")
                 self.last_applied = payload["timezone"]
                 self.event.emit("System timezone updated to " + payload["timezone"])
                 self.status.emit("Time Zone Updated")
+            elif action == "set_default":
+                self.status.emit("Default time zone already active")
             else:
                 self.status.emit("Synchronized")
             return
@@ -112,6 +131,10 @@ class Monitor(QObject):
 
     def _failed(self, message):
         self.busy = False
-        log.error("Monitoring check failed: %s", message)
-        self.status.emit("API Unavailable")
-        self.event.emit("Check failed: " + message)
+        log.error("Monitoring operation failed: %s", message)
+        if self.pending_action in ("set", "set_default"):
+            self.status.emit("Timezone change failed")
+            self.event.emit("Timezone change failed: " + message)
+        else:
+            self.status.emit("API Unavailable")
+            self.event.emit("Check failed: " + message)

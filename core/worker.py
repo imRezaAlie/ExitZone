@@ -17,9 +17,12 @@ class MonitorWorker(QRunnable):
 
     def run(self):
         try:
-            if self.action == "set":
-                changed = TimezoneManager().set(self.timezone)
-                self.signals.finished.emit({"action":"set", "timezone":self.timezone, "changed":changed})
+            if self.action in ("set", "set_default"):
+                manager = TimezoneManager()
+                before = manager.current()
+                changed = manager.set(self.timezone)
+                self.signals.finished.emit({"action":self.action, "timezone":self.timezone,
+                                            "changed":changed, "previous":before})
                 return
             detector = IPDetector(self.settings)
             result = detector.detect()
