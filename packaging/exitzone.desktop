@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=ExitZone
-Comment=Smart VPN Timezone Sync
+Comment=Smart Timezone Sync
 Exec=/opt/exitzone/venv/bin/python /opt/exitzone/main.py
 Icon=exitzone
 Terminal=false

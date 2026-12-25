@@ -2,15 +2,17 @@
   <img src="assets/exitzone.png" alt="ExitZone logo" width="128">
 </p>
 
-# ExitZone – Smart VPN Timezone Sync
+# ExitZone – Smart Timezone Sync
 
 ![CI](https://github.com/imRezaAlie/ExitZone/actions/workflows/ci.yml/badge.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
 ExitZone is a standalone Ubuntu desktop utility that detects the public IP visible to its geolocation requests and can synchronize the system IANA timezone after validation and confirmation.
 
-## Important VPN limitation
-A foreign public IP, or agreement between two geolocation providers, does **not** prove that traffic used the intended Hiddify/Psiphon VPN chain. ExitZone does not inspect or modify Hiddify. When independent provider results disagree or verification fails, automatic timezone changes are blocked. Even when providers agree, the route is labelled as consistent but not independently verified.
+## Disclaimer
+ExitZone is provided as-is, without warranty of any kind. Use it at your own risk.
+
+A foreign public IP, or agreement between two geolocation providers, does **not** prove that traffic used any intended network route or proxy chain. ExitZone does not inspect or modify your network setup. When independent provider results disagree or verification fails, automatic timezone changes are blocked. Even when providers agree, the route is labelled as consistent but not independently verified. Always verify your network and timezone before relying on the result.
 
 ## Requirements
 - Ubuntu desktop
@@ -43,10 +45,10 @@ Open **ExitZone** from the Applications menu. Alternatively:
 Settings are stored in `~/.config/exitzone/settings.json` (mode `0600` in a `0700` directory) with defaults defined in `core/config_manager.py`. Proxy values and the primary provider can be configured in Settings. Do not put proxy credentials into shared or world-readable files. Standard `HTTP_PROXY` and `HTTPS_PROXY` environment variables are also honored when explicit proxy fields are empty. An explicitly configured proxy is always used as-is for HTTPS geolocation requests and never silently falls back to a direct connection.
 
 ## Operation
-1. Select Check Now to inspect the IP and geolocation.
-2. Configure the proxy that matches the intended network path, if applicable.
-3. Enable AUTO TIMEZONE to begin monitoring.
-4. A timezone change requires matching IP and timezone from two independent providers (`ipwho.is` and `ipapi.co`) and two consecutive monitor detections (configurable in Settings).
+1. Select **Check Now** to inspect the IP and geolocation.
+2. Configure a proxy if you want requests to use one (optional).
+3. Enable **AUTO TIMEZONE** to begin monitoring.
+4. A timezone change requires matching IP and timezone from two independent providers (`ipwho.is` and `ipapi.co`) and, by default, two consecutive monitor detections (configurable in Settings).
 5. PolicyKit may request authorization when a change is applied.
 
 If verification cannot be established, ExitZone preserves the current system timezone.
@@ -75,7 +77,7 @@ QT_QPA_PLATFORM=offscreen pytest -q
 The suite is fully offline: provider parsing, proxy selection, independent verification, monitor confirmation logic, config validation, permissions, and headless UI behavior.
 
 ## Known limitations
-- The application cannot guarantee that Linux policy routing, transparent proxies, VPN chain rules, or split tunneling route its requests exactly like browser traffic.
+- The application cannot guarantee that Linux policy routing, transparent proxies, split tunneling, or other network rules route its requests exactly like browser traffic.
 - Provider agreement is a consistency signal, not cryptographic route verification.
 - The first implementation does not include a privileged daemon; PolicyKit authorization is interactive.
 - System tray availability depends on the Ubuntu desktop environment and extensions. If no tray is available, closing the window exits the application instead of hiding it.

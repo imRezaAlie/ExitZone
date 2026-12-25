@@ -3,7 +3,7 @@ from .api_providers import alternate_provider
 
 class NetworkVerifier:
     """Checks agreement between independent geolocation providers.
-    Agreement is not proof that Hiddify's VPN route was used."""
+    Agreement is not proof that traffic used any intended network route."""
     def __init__(self, settings):
         self.settings = settings
 

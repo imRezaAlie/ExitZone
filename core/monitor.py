@@ -93,7 +93,7 @@ class Monitor(QObject):
         if not verification.get("consistent"):
             self.candidate = None
             self.busy = False
-            self.status.emit("VPN Route Unverified")
+            self.status.emit("Route Unverified")
             self.event.emit("Automatic change blocked: " + verification.get("reason", "Verification failed"))
             return
         timezone = result["timezone"]

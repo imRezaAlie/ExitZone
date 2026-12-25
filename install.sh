@@ -27,6 +27,13 @@ if ! command -v pkexec >/dev/null; then
 fi
 
 echo "Installing ExitZone from $SRC_DIR into $APP_DIR ..."
+echo "Requesting sudo access (you may be prompted for your password)..."
+sudo -v
+# Keep sudo alive for the duration of the install.
+while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
+SUDO_KEEPALIVE_PID=$!
+trap 'kill "$SUDO_KEEPALIVE_PID" 2>/dev/null' EXIT
+
 sudo mkdir -p "$APP_DIR"
 sudo cp -a \
   "$SRC_DIR/main.py" "$SRC_DIR/README.md" "$SRC_DIR/LICENSE" "$SRC_DIR/requirements.txt" \
