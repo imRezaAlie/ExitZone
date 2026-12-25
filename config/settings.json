@@ -1,0 +1,15 @@
+{
+  "polling_interval": 60,
+  "request_timeout": 8,
+  "primary_provider": "ipwhois",
+  "fallback_enabled": true,
+  "http_proxy": "",
+  "https_proxy": "",
+  "socks_proxy": "",
+  "auto_timezone": false,
+  "require_two_confirmations": true,
+  "minimize_to_tray": true,
+  "start_monitoring_on_launch": false,
+  "desktop_notifications": true,
+  "restore_previous_timezone": false
+}
