@@ -1,10 +1,12 @@
 import os
 import json
 from pathlib import Path
+from zoneinfo import available_timezones
 
 DEFAULTS = {
     "polling_interval": 60, "request_timeout": 8,
     "primary_provider": "ipwhois", "fallback_enabled": True,
+    "default_timezone": "Asia/Tehran",
     "http_proxy": "", "https_proxy": "", "socks_proxy": "",
     "auto_timezone": False, "require_two_confirmations": True,
     "minimize_to_tray": True, "start_monitoring_on_launch": False,
@@ -42,6 +44,9 @@ class ConfigManager:
                     "minimize_to_tray", "start_monitoring_on_launch",
                     "desktop_notifications", "restore_previous_timezone"):
             self.settings[key] = bool(self.settings[key])
+        tz = self.settings.get("default_timezone")
+        if not isinstance(tz, str) or tz not in available_timezones():
+            self.settings["default_timezone"] = DEFAULTS["default_timezone"]
 
     def save(self):
         self.validate()

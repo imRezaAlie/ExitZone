@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QApplication
 from core.config_manager import ConfigManager
 from core.monitor import Monitor
 from ui.main_window import MainWindow
+from core.version import APP_VERSION
 
 def main():
     config_dir = Path.home()/".config/exitzone"
@@ -17,6 +18,7 @@ def main():
     logging.basicConfig(level=logging.INFO, handlers=[handler])
     app = QApplication(sys.argv)
     app.setApplicationName("ExitZone")
+    app.setApplicationVersion(APP_VERSION)
     base = Path(__file__).resolve().parent
     config = ConfigManager()
     monitor = Monitor(config)

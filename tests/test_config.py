@@ -22,3 +22,12 @@ def test_config_ignores_unknown_and_invalid(tmp_path):
     c.update({"unknown_key": "x", "request_timeout": 999})
     assert "unknown_key" not in c.settings
     assert c.settings["request_timeout"] == 30
+
+def test_config_default_timezone_is_tehran_and_validated(tmp_path):
+    path = tmp_path/"settings.json"
+    c = ConfigManager(path)
+    assert c.settings["default_timezone"] == "Asia/Tehran"
+    c.update({"default_timezone": "Not/AZone"})
+    assert c.settings["default_timezone"] == "Asia/Tehran"
+    c.update({"default_timezone": "Europe/London"})
+    assert ConfigManager(path).settings["default_timezone"] == "Europe/London"

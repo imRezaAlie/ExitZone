@@ -24,6 +24,14 @@ def test_provider_registry():
     assert isinstance(alternate_provider("ipwho.is"), IPApiProvider)
     assert isinstance(alternate_provider("ipapi.co"), IPWhoIsProvider)
 
+def test_reallyfreegeoip_parse():
+    from core.api_providers import ReallyFreeGeoIPProvider
+    data = {"ip":"8.8.8.8","country_name":"United States","city":"Mountain View","time_zone":"America/Los_Angeles"}
+    result = ReallyFreeGeoIPProvider().parse(data)
+    assert result["ip"] == "8.8.8.8"
+    assert result["timezone"] == "America/Los_Angeles"
+    assert result["provider"] == "reallyfreegeoip.org"
+
 def test_detector_provider_selection():
     primary_only = IPDetector({"primary_provider": "ipapi", "fallback_enabled": False})
     assert [p.name for p in primary_only._providers()] == ["ipapi.co"]

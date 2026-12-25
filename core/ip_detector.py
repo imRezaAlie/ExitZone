@@ -37,3 +37,11 @@ class IPDetector:
             except Exception as exc:
                 errors.append(str(exc))
         raise ProviderError("; ".join(errors) or "No provider available")
+
+    def fetch_provider(self, name):
+        """Fetch from a specific provider (used for independent verification)."""
+        provider = provider_for(name)
+        with self._client() as client:
+            result = provider.fetch(client)
+        ZoneInfo(result["timezone"])
+        return result

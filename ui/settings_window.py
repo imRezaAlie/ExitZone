@@ -1,3 +1,4 @@
+from zoneinfo import available_timezones
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QFormLayout, QSpinBox,
     QLineEdit, QCheckBox, QComboBox, QPushButton)
 
@@ -17,6 +18,9 @@ class SettingsWindow(QDialog):
         self.primary.addItem("ipapi.co", "ipapi.co")
         idx = self.primary.findData("ipapi.co" if str(s.get("primary_provider", "")).lower() in ("ipapi", "ipapi.co") else "ipwho.is")
         self.primary.setCurrentIndex(idx)
+        self.default_timezone = QComboBox()
+        self.default_timezone.addItems(sorted(available_timezones()))
+        self.default_timezone.setCurrentText(s["default_timezone"])
         self.http = QLineEdit(s.get("http_proxy", ""))
         self.https = QLineEdit(s.get("https_proxy", ""))
         self.socks = QLineEdit(s.get("socks_proxy", ""))
@@ -29,6 +33,7 @@ class SettingsWindow(QDialog):
         form.addRow("Polling interval (seconds)", self.interval)
         form.addRow("Request timeout (seconds)", self.timeout)
         form.addRow("Primary provider", self.primary)
+        form.addRow("Default time zone", self.default_timezone)
         form.addRow("HTTP proxy", self.http); form.addRow("HTTPS proxy", self.https); form.addRow("SOCKS proxy", self.socks)
         for checkbox in (self.fallback, self.confirmations, self.notifications,
                          self.restore, self.tray, self.autostart):
@@ -40,6 +45,7 @@ class SettingsWindow(QDialog):
         self.config.update({
             "polling_interval": self.interval.value(), "request_timeout": self.timeout.value(),
             "primary_provider": self.primary.currentData(),
+            "default_timezone": self.default_timezone.currentText(),
             "http_proxy": self.http.text().strip(), "https_proxy": self.https.text().strip(),
             "socks_proxy": self.socks.text().strip(), "fallback_enabled": self.fallback.isChecked(),
             "require_two_confirmations": self.confirmations.isChecked(),

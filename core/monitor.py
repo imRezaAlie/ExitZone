@@ -96,6 +96,8 @@ class Monitor(QObject):
             self.status.emit("Route Unverified")
             self.event.emit("Automatic change blocked: " + verification.get("reason", "Verification failed"))
             return
+        if verification.get("warning"):
+            self.event.emit("Verification warning: " + verification["warning"])
         timezone = result["timezone"]
         if (self.config.settings.get("require_two_confirmations", True)
                 and self.candidate != timezone):

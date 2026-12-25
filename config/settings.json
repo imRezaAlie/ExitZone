@@ -3,6 +3,7 @@
   "request_timeout": 8,
   "primary_provider": "ipwhois",
   "fallback_enabled": true,
+  "default_timezone": "Asia/Tehran",
   "http_proxy": "",
   "https_proxy": "",
   "socks_proxy": "",

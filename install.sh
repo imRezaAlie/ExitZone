@@ -42,10 +42,13 @@ sudo cp -a \
 sudo find "$APP_DIR" -path "$APP_DIR/venv" -prune -o -name __pycache__ -type d -prune -exec rm -rf {} +
 
 if [[ ! -x "$APP_DIR/venv/bin/python" ]]; then
+  echo "Creating virtual environment..."
   sudo python3 -m venv "$APP_DIR/venv"
 fi
-sudo "$APP_DIR/venv/bin/pip" install --quiet --upgrade pip
-sudo "$APP_DIR/venv/bin/pip" install --quiet -r "$APP_DIR/requirements.txt"
+echo "Upgrading pip..."
+sudo "$APP_DIR/venv/bin/pip" install --upgrade pip
+echo "Installing Python dependencies (PySide6 may take a few minutes)..."
+sudo "$APP_DIR/venv/bin/pip" install -r "$APP_DIR/requirements.txt"
 
 sudo install -D -m 644 "$APP_DIR/assets/exitzone.svg" /usr/share/icons/hicolor/scalable/apps/exitzone.svg
 sudo install -D -m 644 "$APP_DIR/packaging/exitzone.desktop" /usr/share/applications/exitzone.desktop

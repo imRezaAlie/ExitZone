@@ -8,6 +8,7 @@ from .tray import Tray
 from .styles import STYLE
 from core.notification_manager import notify
 from core.timezone_manager import TimezoneManager
+from core.version import APP_VERSION
 
 class MainWindow(QMainWindow):
     def __init__(self, config, monitor, icon_path):
@@ -21,7 +22,8 @@ class MainWindow(QMainWindow):
         header = QHBoxLayout()
         title = QLabel("ExitZone"); title.setObjectName("title")
         subtitle = QLabel("SMART TIMEZONE SYNC"); subtitle.setObjectName("muted")
-        header.addWidget(title); header.addWidget(subtitle); header.addStretch()
+        self.version = QLabel("v" + APP_VERSION); self.version.setObjectName("version")
+        header.addWidget(title); header.addWidget(subtitle); header.addWidget(self.version); header.addStretch()
         self.auto = QCheckBox("AUTO TIMEZONE")
         self.auto.setChecked(config.settings["auto_timezone"])
         self.auto.stateChanged.connect(self.toggle_auto)
@@ -31,7 +33,7 @@ class MainWindow(QMainWindow):
         grid = QGridLayout()
         self.ip = InfoCard("PUBLIC IP")
         self.location = InfoCard("EXIT LOCATION")
-        self.detected = InfoCard("DETECTED TIME ZONE")
+        self.detected = InfoCard("DETECTED TIME ZONE", config.settings["default_timezone"])
         self.route = InfoCard("ROUTE VERIFICATION", "Unverified")
         self.system = InfoCard("SYSTEM TIME ZONE")
         self.localtime = InfoCard("LOCAL TIME")
@@ -61,7 +63,7 @@ class MainWindow(QMainWindow):
     def update_data(self, data):
         self.ip.set_value(data["ip"])
         self.location.set_value(data["city"] + ", " + data["country"])
-        self.detected.set_value(data["timezone"])
+        self.detected.set_value(data.get("timezone") or self.config.settings["default_timezone"])
         status = data.get("verification", {}).get("status")
         self.route.set_value(
             "Consistent – Not Independently Verified"

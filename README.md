@@ -5,7 +5,10 @@
 # ExitZone – Smart Timezone Sync
 
 ![CI](https://github.com/imRezaAlie/ExitZone/actions/workflows/ci.yml/badge.svg)
+![Version: 1.0.0](https://img.shields.io/badge/version-1.0.0-7657e8.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
+
+Current version: **v1.0.0** (defined in `core/version.py` and displayed in the application header).
 
 ExitZone is a standalone Ubuntu desktop utility that detects the public IP visible to its geolocation requests and can synchronize the system IANA timezone after validation and confirmation.
 
@@ -18,7 +21,7 @@ A foreign public IP, or agreement between two geolocation providers, does **not*
 - Ubuntu desktop
 - Python 3.10+
 - PolicyKit (`pkexec`) and `timedatectl`
-- Internet access to `ipwho.is` and optionally `ipapi.co`
+- Internet access to `ipwho.is` and, for independent verification, `ipapi.co` or `reallyfreegeoip.org`
 
 ## Install
 ```bash
@@ -42,13 +45,13 @@ Open **ExitZone** from the Applications menu. Alternatively:
 ```
 
 ## Settings
-Settings are stored in `~/.config/exitzone/settings.json` (mode `0600` in a `0700` directory) with defaults defined in `core/config_manager.py`. Proxy values and the primary provider can be configured in Settings. Do not put proxy credentials into shared or world-readable files. Standard `HTTP_PROXY` and `HTTPS_PROXY` environment variables are also honored when explicit proxy fields are empty. An explicitly configured proxy is always used as-is for HTTPS geolocation requests and never silently falls back to a direct connection.
+Settings are stored in `~/.config/exitzone/settings.json` (mode `0600` in a `0700` directory) with defaults defined in `core/config_manager.py`. The default time zone is `Asia/Tehran` (configurable in Settings as any valid IANA time zone); it is shown in the **DETECTED TIME ZONE** card until a detection succeeds and is used as the fallback when detection data has no time zone, without changing the system time zone automatically. Proxy values, the default time zone, and the primary provider can be configured in Settings. Do not put proxy credentials into shared or world-readable files. Standard `HTTP_PROXY` and `HTTPS_PROXY` environment variables are also honored when explicit proxy fields are empty. An explicitly configured proxy is always used as-is for HTTPS geolocation requests and never silently falls back to a direct connection.
 
 ## Operation
 1. Select **Check Now** to inspect the IP and geolocation.
 2. Configure a proxy if you want requests to use one (optional).
 3. Enable **AUTO TIMEZONE** to begin monitoring.
-4. A timezone change requires matching IP and timezone from two independent providers (`ipwho.is` and `ipapi.co`) and, by default, two consecutive monitor detections (configurable in Settings).
+4. A timezone change requires matching IP and timezone from an independent verification provider (`ipapi.co` or `reallyfreegeoip.org`, excluding whichever provider supplied the initial result; a `429` response is retried once). By default, two consecutive matching monitor detections are also required (configurable in Settings). If all independent providers fail, the change is blocked rather than relying on the primary provider alone.
 5. PolicyKit may request authorization when a change is applied.
 
 If verification cannot be established, ExitZone preserves the current system timezone.
